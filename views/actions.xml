@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TIPO 1: ir.actions.act_window
+         ───────────────────────────────────────────────────────────────
+         Abre una vista de un modelo (lista, formulario, kanban, etc.).
+         Es el tipo más común: el ~90% de los ítems de menú en Odoo
+         usan este tipo.
+         Campos clave:
+           - res_model  : el modelo que se abre
+           - view_mode  : vistas disponibles, en orden
+           - domain     : filtro que se aplica al abrirse (opcional)
+           - context    : valores por defecto para registros nuevos (opcional)
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- 1a. Variante estándar: lista + formulario, todos los registros -->
+    <record id="action_demo_all" model="ir.actions.act_window">
+        <field name="name">Lab. Acciones — Todos los Registros</field>
+        <field name="res_model">test.actions.demo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- 1b. Variante con dominio: filtra registros al abrir la vista -->
+    <record id="action_demo_nuevos" model="ir.actions.act_window">
+        <field name="name">Lab. Acciones — Solo Nuevos (domain)</field>
+        <field name="res_model">test.actions.demo</field>
+        <field name="view_mode">list,form</field>
+        <!-- domain filtra lo que se muestra; context pone el valor por
+             defecto al crear un registro nuevo desde esta acción -->
+        <field name="domain">[('state', '=', 'nuevo')]</field>
+        <field name="context">{'_order': "id desc, name"}</field>
+    </record>
+
+    <!-- 1c. Variante con view_mode limitado: solo kanban + formulario -->
+    <record id="action_demo_kanban" model="ir.actions.act_window">
+        <field name="name">Lab. Acciones — Solo Kanban (view_mode)</field>
+        <field name="res_model">test.actions.demo</field>
+        <!-- Al no incluir "list", no hay botón para cambiar a lista -->
+        <field name="view_mode">kanban,form</field>
+    </record>
+
+    <!-- 1d. Variante Ejercicio 1: solo formulario, límite de página reducido -->
+    <record id="action_demo_ejercicio_1" model="ir.actions.act_window">
+        <field name="name">Lab. Acciones — Solo vista form (limit)</field>
+        <field name="res_model">test.actions.demo</field>
+        <field name="view_mode">form</field>
+        <!-- "limit" sí es un campo válido de ir.actions.act_window.
+             Controla cuántos registros carga por página (default: 80).
+             En view_mode=form define cuántos registros navega con las flechas. -->
+        <field name="limit">3</field>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TIPO 2: ir.actions.act_url
+         ───────────────────────────────────────────────────────────────
+         Redirige a una URL. Puede ser un sitio externo o una ruta
+         interna de Odoo.
+         Campos clave:
+           - url    : la URL de destino
+           - target : "new" = nueva pestaña / "self" = misma pestaña
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- 2a. URL externa en nueva pestaña -->
+    <record id="action_url_docs" model="ir.actions.act_url">
+        <field name="name">Documentación Odoo 18 (URL externa)</field>
+        <field name="url">https://www.odoo.com/documentation/18.0</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- 2b. URL interna de Odoo en la misma pestaña -->
+    <record id="action_url_contabilidad" model="ir.actions.act_url">
+        <field name="name">Ir a Contabilidad (URL interna)</field>
+        <!-- Las rutas internas de Odoo 18 siguen el patrón /odoo/<app> -->
+        <field name="url">/odoo/accounting</field>
+        <field name="target">self</field>
+    </record>
+
+    <!-- 2c. URL externa a documentación específica, misma pestaña -->
+    <record id="action_url_acciones_docs" model="ir.actions.act_url">
+        <field name="name">Documentación de Acciones (misma pestaña)</field>
+        <field name="url">https://www.odoo.com/documentation/18.0/developer/reference/backend/actions.html</field>
+        <field name="target">self</field>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TIPO 3: ir.actions.server
+         ───────────────────────────────────────────────────────────────
+         Ejecuta código Python en el servidor al ser invocado.
+         Campos clave:
+           - model_id         : modelo sobre el que opera (ir.model)
+           - state            : tipo de acción ("code", "object_write", etc.)
+           - code             : código Python a ejecutar (cuando state="code")
+           - binding_model_id : al definirlo, aparece en el menú ⚙ Acción
+                                de la vista lista/formulario de ese modelo
+           - binding_type     : "action" = menú Acción / "report" = menú Imprimir
+
+         Variables disponibles en el código:
+           - records : los registros seleccionados (recordset)
+           - env     : el entorno de Odoo (env.user, env['res.partner'], etc.)
+           - model   : el modelo (env['test.actions.demo'])
+
+         Si el código asigna una variable "action", Odoo la devuelve al
+         cliente como la siguiente acción a ejecutar — en este ejemplo
+         se devuelve un ir.actions.client para mostrar una notificación.
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="action_server_marcar_procesado" model="ir.actions.server">
+        <field name="name">Marcar como Procesado</field>
+        <field name="model_id" ref="model_test_actions_demo"/>
+        <!-- binding_model_id hace que aparezca en el menú ⚙ Acción -->
+        <field name="binding_model_id" ref="model_test_actions_demo"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+# safe_eval prohíbe STORE_ATTR (asignación directa record.field = valor)
+# por eso se usa write() en su lugar
+records.write({'state': 'procesado'})
+# Devolver un ir.actions.client muestra una notificación al usuario
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'message': f'✓ {len(records)} registro(s) marcado(s) como Procesado',
+        'type': 'success',
+        'sticky': False,
+    }
+}
+        </field>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TIPO 4: ir.actions.report
+         ───────────────────────────────────────────────────────────────
+         Genera un documento (PDF, Excel, HTML) usando una plantilla QWeb.
+         Campos clave:
+           - model       : el modelo cuyos registros se imprimen
+           - report_type : "qweb-pdf", "qweb-html", "xlsx"
+           - report_name : nombre completo de la plantilla QWeb
+                           (<módulo>.<id_del_template>)
+           - binding_model_id : al definirlo, aparece en el menú Imprimir
+           - binding_type : debe ser "report"
+
+         La plantilla QWeb está en:
+           report/test_actions_report_templates.xml
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="action_report_demo" model="ir.actions.report">
+        <field name="name">Ficha de Registro Demo</field>
+        <field name="model">test.actions.demo</field>
+        <field name="report_type">qweb-pdf</field>
+        <!-- Debe coincidir con el id del <template> en el archivo QWeb -->
+        <field name="report_name">test_actions_examples.report_test_demo</field>
+        <field name="report_file">test_actions_examples.report_test_demo</field>
+        <!-- binding_type="report" lo pone en el menú Imprimir -->
+        <field name="binding_model_id" ref="model_test_actions_demo"/>
+        <field name="binding_type">report</field>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TIPO 5: ir.actions.client
+         ───────────────────────────────────────────────────────────────
+         Ejecuta una acción implementada en JavaScript (frontend).
+         Se usa para dashboards, interfaces complejas o widgets especiales
+         que no pueden expresarse con vistas estándar de Odoo.
+         Campos clave:
+           - tag  : identificador del componente JS registrado en el cliente
+                    con: registry.category("actions").add("mi.tag", MiComponente)
+
+         Usos más frecuentes en el core de Odoo:
+           - "mail.discuss"          → aplicación de Mensajes
+           - "display_notification"  → notificación flotante (visto arriba)
+           - "home_action"           → pantalla de inicio
+
+         Aquí referenciamos el action existente "mail.action_discuss"
+         directamente desde el menuitem en menus.xml, sin crear un
+         nuevo registro — es la misma acción que usa el ícono "Mensajes"
+         en el home de Odoo.
+    ═══════════════════════════════════════════════════════════════ -->
+
+</odoo>

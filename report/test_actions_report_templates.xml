@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        TIPO 4 — ir.actions.report
+        Esta es la plantilla QWeb que renderiza el PDF.
+        El nombre de la plantilla debe coincidir exactamente con el campo
+        "report_name" definido en el registro ir.actions.report de actions.xml:
+            test_actions_examples.report_test_demo
+    -->
+    <template id="report_test_demo">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Ficha de Registro Demo</h2>
+                        <h3><span t-field="doc.name"/></h3>
+
+                        <table class="table table-sm table-bordered mt-4">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width:30%">Campo</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Estado</strong></td>
+                                    <td><span t-field="doc.state"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Fecha</strong></td>
+                                    <td><span t-field="doc.date"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Notas</strong></td>
+                                    <td><span t-field="doc.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-4 text-muted" style="font-size:0.85em">
+                            Generado desde el módulo educativo: Laboratorio de Acciones de Odoo
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

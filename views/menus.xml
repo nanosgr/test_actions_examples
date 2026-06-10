@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Menú raíz: sin atributo "parent" → aparece en la pantalla de inicio.
+        Su acción es un act_window (tipo 1a) → al hacer clic desde el home
+        abre directamente la lista de registros.
+    -->
+    <menuitem
+        id="menu_lab_acciones"
+        name="Lab. Acciones"
+        action="action_demo_all"
+        sequence="100"/>
+
+    <!-- ── TIPO 1: ir.actions.act_window (3 variantes) ────────────────── -->
+
+    <menuitem
+        id="model_lab_acciones_variante_1"
+        name="Tipo / Variante 1"
+        sequence="10"
+        parent="menu_lab_acciones"/>
+
+    <menuitem
+        id="menu_lab_act_window_todos"
+        name="1a. act_window — Todos los registros"
+        parent="model_lab_acciones_variante_1"
+        action="action_demo_all"
+        sequence="15"/>
+
+    <menuitem
+        id="menu_lab_act_window_nuevos"
+        name="1b. act_window — Solo Nuevos (domain)"
+        parent="model_lab_acciones_variante_1"
+        action="action_demo_nuevos"
+        sequence="20"/>
+
+    <menuitem
+        id="menu_lab_act_window_kanban"
+        name="1c. act_window — Solo Kanban (view_mode)"
+        parent="model_lab_acciones_variante_1"
+        action="action_demo_kanban"
+        sequence="30"/>
+
+    <menuitem
+        id="menu_lab_act_window_ejercicio_1"
+        name="1d. act_window — Solo vista form (ordenado)"
+        parent="model_lab_acciones_variante_1"
+        action="action_demo_ejercicio_1"
+        sequence="35"/>
+
+    <!-- ── TIPO 2: ir.actions.act_url (2 variantes) ───────────────────── -->
+
+    <menuitem
+        id="model_lab_acciones_variante_2"
+        name="Tipo / Variante 2"
+        sequence="37"
+        parent="menu_lab_acciones"/>
+
+    <menuitem
+        id="menu_lab_act_url_externa"
+        name="2a. act_url — Documentación Odoo (nueva pestaña)"
+        parent="model_lab_acciones_variante_2"
+        action="action_url_docs"
+        sequence="40"/>
+
+    <menuitem
+        id="menu_lab_act_url_interna"
+        name="2b. act_url — Ir a Contabilidad (misma pestaña)"
+        parent="model_lab_acciones_variante_2"
+        action="action_url_contabilidad"
+        sequence="50"/>
+
+    <menuitem
+        id="menu_lab_act_url_acciones"
+        name="2c. act_url — Documentación Acciones (misma pestaña)"
+        parent="model_lab_acciones_variante_2"
+        action="action_url_acciones_docs"
+        sequence="55"/>
+
+    <!-- ── TIPOS 3 y 4: act_server y act_report ──────────────────────────
+         No se invocan desde menús; se invocan desde las vistas:
+           - act_server → menú ⚙ Acción al seleccionar registros en lista
+           - act_report → menú Imprimir en lista y formulario
+         Ver: views/actions.xml y views/test_actions_demo_views.xml
+    ──────────────────────────────────────────────────────────────────── -->
+
+    <!-- ── TIPO 5: ir.actions.client ─────────────────────────────────────
+         Referencia directa a "mail.action_discuss", que es un
+         ir.actions.client existente en Odoo con tag "mail.discuss".
+         Al hacer clic abre la app de Mensajes usando su componente JS.
+    ──────────────────────────────────────────────────────────────────── -->
+
+    <menuitem
+        id="model_lab_acciones_variante_5"
+        name="Tipo / Variante 5"
+        sequence="55"
+        parent="menu_lab_acciones"/>
+
+    <menuitem
+        id="menu_lab_act_client"
+        name="5. act_client — Mensajes (componente JS)"
+        parent="model_lab_acciones_variante_5"
+        action="mail.action_discuss"
+        sequence="60"/>
+
+</odoo>

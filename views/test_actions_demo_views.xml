@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Lista -->
+    <record id="view_test_actions_demo_list" model="ir.ui.view">
+        <field name="name">test.actions.demo.list</field>
+        <field name="model">test.actions.demo</field>
+        <field name="arch" type="xml">
+            <list string="Registros Demo">
+                <field name="name"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'procesado'"
+                    decoration-warning="state == 'nuevo'"
+                    decoration-muted="state == 'archivado'"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_test_actions_demo_form" model="ir.ui.view">
+        <field name="name">test.actions.demo.form</field>
+        <field name="model">test.actions.demo</field>
+        <field name="arch" type="xml">
+            <form string="Registro Demo">
+                <header>
+                    <!--
+                        TIPO 3 — ir.actions.server via método Python
+                        type="object" llama directamente al método action_mark_processed()
+                        del modelo. El método devuelve un ir.actions.client (display_notification)
+                        que muestra la notificación verde sin recargar la vista.
+                    -->
+                    <button name="action_mark_processed"
+                        type="object"
+                        string="✓ Marcar Procesado (act_server vía Python)"
+                        class="btn-primary"
+                        invisible="state != 'nuevo'"/>
+
+                    <!--
+                        TIPO 3 — ir.actions.server via XML (binding_model_id)
+                        El servidor action definido en actions.xml con binding_model_id
+                        aparece en el menú ⚙ Acción tanto aquí como en la lista.
+                        Ver: views/actions.xml → action_server_marcar_procesado
+                    -->
+
+                    <!--
+                        TIPO 4 — ir.actions.report (binding_type="report")
+                        El reporte definido en actions.xml aparece en el menú "Imprimir"
+                        de esta vista y en la vista lista al seleccionar registros.
+                        Ver: views/actions.xml → action_report_demo
+                    -->
+
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="nuevo,procesado,archivado"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Datos del Registro">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <group string="Notas">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+
+                    <!-- Panel educativo integrado en el formulario -->
+                    <div class="alert alert-info mt-3" role="status">
+                        <h5 class="alert-heading">Guía: ¿Dónde ver cada tipo de acción?</h5>
+                        <ul class="mb-0">
+                            <li>
+                                <strong>act_window</strong>: cada ítem del menú lateral
+                                (Todos, Solo Nuevos, Solo Kanban).
+                            </li>
+                            <li>
+                                <strong>act_url</strong>: ítems "Documentación Odoo" e
+                                "Ir a Contabilidad" en el menú de esta app.
+                            </li>
+                            <li>
+                                <strong>act_server</strong>: botón del header de este
+                                formulario + menú ⚙ Acción en la vista lista
+                                (seleccioná registros y hacé clic en Acción).
+                            </li>
+                            <li>
+                                <strong>act_report</strong>: menú Imprimir ▸ "Ficha de
+                                Registro Demo" en esta vista y en la lista.
+                            </li>
+                            <li>
+                                <strong>act_client</strong>: ítem "Mensajes (act_client)"
+                                en el menú de esta app.
+                            </li>
+                        </ul>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban -->
+    <record id="view_test_actions_demo_kanban" model="ir.ui.view">
+        <field name="name">test.actions.demo.kanban</field>
+        <field name="model">test.actions.demo</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="state"/>
+                <field name="date"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <div class="text-muted small mt-1">
+                            <field name="date"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>
