@@ -77,12 +77,12 @@
         <field name="target">self</field>
     </record>
 
-    <!-- 2c. URL externa a documentación específica, misma pestaña -->
-    <record id="action_url_acciones_docs" model="ir.actions.act_url">
-        <field name="name">Documentación de Acciones (misma pestaña)</field>
-        <field name="url">https://www.odoo.com/documentation/18.0/developer/reference/backend/actions.html</field>
-        <field name="target">self</field>
-    </record>
+  <!-- 2c. URL a documentación específica de acciones, misma pestaña -->
+  <record id="action_url_acciones_docs" model="ir.actions.act_url">
+      <field name="name">Documentación de Acciones (misma pestaña)</field>
+      <field name="url">https://www.odoo.com/documentation/18.0/developer/reference/backend/actions.html</field>
+      <field name="target">self</field>
+  </record>
 
 
     <!-- ═══════════════════════════════════════════════════════════════
